@@ -22,7 +22,7 @@
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="style.css?v=mwvu954m">
+<link rel="stylesheet" href="style.css?v=mx2v3197">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"영국 어학연수·캠프 가이드 | 영국 주니어 캠프 알아보기","description":"영국은 전통적인 보딩스쿨 서머코스가 강점입니다. 영국식 영어와 기숙사 문화를 경험할 수 있지만 비용이 높고 비행이 깁니다.","url":"https://edujourney.co.kr/info-uk.html","datePublished":"2026-07-09","dateModified":"2026-11-10","inLanguage":"ko-KR"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://edujourney.co.kr/"},{"@type":"ListItem","position":2,"name":"캠프 안내","item":"https://edujourney.co.kr/#camps"},{"@type":"ListItem","position":3,"name":"영국 어학연수·캠프 가이드","item":"https://edujourney.co.kr/info-uk.html"}]}</script>
 </head>
@@ -179,7 +179,7 @@
       var qs = Object.keys(data).map(function(k){ return encodeURIComponent(k)+'='+encodeURIComponent(data[k]); }).join('&');
       var settled = false;
       function showDone(){ form.querySelectorAll('.form-row, .form-submit, .form-fine').forEach(function(el){ el.style.display='none'; }); document.getElementById('consultDone').hidden = false; }
-      function showFail(){ btn.disabled = false; btn.textContent = origTxt; alert("접수가 전달되지 않았습니다. 인터넷 연결을 확인하고 다시 보내 주세요. 급하시면 화면의 전화 상담 버튼으로 연락 주셔도 됩니다."); }
+      function showFail(){ btn.disabled = false; btn.textContent = origTxt; alert("접수가 전달되지 않았습니다. 인터넷 연결을 확인하고 다시 보내 주세요."); }
       function finish(ok){ if(settled) return; settled = true; if(ok) showDone(); else showFail(); }
       if(!EP){ console.warn("FORM_ENDPOINT 미설정 — 데모 모드"); setTimeout(function(){ finish(true); }, 500); return; }
       /* GAS 는 CORS 헤더가 없어 응답은 못 읽지만, no-cors fetch 는 서버에 닿으면 resolve·못 닿으면 reject 라 "전달됐는지"는 구분된다.
@@ -305,7 +305,6 @@
   </div>
 </footer>
 <div class="float-bar">
-  <a class="float-tel" href="tel:01026355114" aria-label="전화 상담 010-2635-5114">전화 상담</a>
   <a class="float-cta" href="#consult">상담 신청</a>
 </div>
 <script defer src="https://xn--vb0by3y5wigqb.com/t.js" data-site="edujourney"></script>

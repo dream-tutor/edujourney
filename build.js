@@ -269,7 +269,6 @@ ${bodyHtml}
 </main>
 ${footer(dateLabel)}
 <div class="float-bar">
-  <a class="float-tel" href="tel:${PHONE.tel}" aria-label="전화 상담 ${PHONE.display}">전화 상담</a>
   <a class="float-cta" href="#consult">상담 신청</a>
 </div>
 <script defer src="https://xn--vb0by3y5wigqb.com/t.js" data-site="edujourney"></script>
@@ -557,7 +556,7 @@ function consultSection(preset = {}) {
       var qs = Object.keys(data).map(function(k){ return encodeURIComponent(k)+'='+encodeURIComponent(data[k]); }).join('&');
       var settled = false;
       function showDone(){ form.querySelectorAll('.form-row, .form-submit, .form-fine').forEach(function(el){ el.style.display='none'; }); document.getElementById('consultDone').hidden = false; }
-      function showFail(){ btn.disabled = false; btn.textContent = origTxt; alert("접수가 전달되지 않았습니다. 인터넷 연결을 확인하고 다시 보내 주세요. 급하시면 화면의 전화 상담 버튼으로 연락 주셔도 됩니다."); }
+      function showFail(){ btn.disabled = false; btn.textContent = origTxt; alert("접수가 전달되지 않았습니다. 인터넷 연결을 확인하고 다시 보내 주세요."); }
       function finish(ok){ if(settled) return; settled = true; if(ok) showDone(); else showFail(); }
       if(!EP){ console.warn("FORM_ENDPOINT 미설정 — 데모 모드"); setTimeout(function(){ finish(true); }, 500); return; }
       /* GAS 는 CORS 헤더가 없어 응답은 못 읽지만, no-cors fetch 는 서버에 닿으면 resolve·못 닿으면 reject 라 "전달됐는지"는 구분된다.
@@ -3858,13 +3857,11 @@ table{width:100%;border-collapse:collapse;font-size:14.5px}
 .form-done p{color:var(--muted);font-size:14.5px}
 
 /* floating cta */
-/* 우하단 [전화 상담][상담 신청] — 전화 버튼은 이 플로팅 하나만 (2026-09-17). 상담 신청만 #consult가 보이면 숨고(opacity) 자리는 유지 */
+/* 우하단 [상담 신청] 하나 — 2026-11-30 사장님 지시로 전화 버튼을 뺐다 — 상담은 상담 신청(폼)으로만, PC·모바일 모두. 다시 넣지 말 것. #consult가 보이면 숨고(opacity) 자리는 유지 */
 .float-bar{position:fixed;right:16px;bottom:18px;z-index:60;display:flex;align-items:center;gap:8px}
-.float-cta,.float-tel{color:#fff;font-weight:800;font-size:15px;padding:13px 22px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.28);transition:.2s;white-space:nowrap}
+.float-cta{color:#fff;font-weight:800;font-size:15px;padding:13px 22px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.28);transition:.2s;white-space:nowrap}
 .float-cta{background:var(--coral)}
-.float-tel{background:var(--navy)}
-.float-tel:hover{background:var(--navy-2)}
-@media(max-width:400px){.float-bar{right:12px;bottom:14px}.float-cta,.float-tel{font-size:14.5px;padding:12px 18px}}
+@media(max-width:400px){.float-bar{right:12px;bottom:14px}.float-cta{font-size:14.5px;padding:12px 18px}}
 .float-cta:hover{background:#d5623b}
 .float-cta.hide{opacity:0;pointer-events:none;transform:translateY(8px)}
 
@@ -3924,7 +3921,7 @@ table{width:100%;border-collapse:collapse;font-size:14.5px}
 
   /* 푸터 — 227장 전부에 똑같이 들어가는 가장 큰 덩어리다(elc.html 기준 2,070px).
      링크 80개는 그대로 두고 알약 사이와 높이만 좁힌다.
-     ⚠ 아래 여백은 플로팅 [전화 상담] 버튼을 피하는 값이라 76px 밑으로 내리지 말 것. */
+     ⚠ 아래 여백은 플로팅 [상담 신청] 버튼을 피하는 값이라 76px 밑으로 내리지 말 것. */
   .site-footer{padding:40px 0 76px}
   .footer-grid{gap:24px}
   .footer-word{margin-bottom:12px}

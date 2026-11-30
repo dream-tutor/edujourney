@@ -15,15 +15,15 @@
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="ko_KR">
 <meta property="article:published_time" content="2026-08-03T00:00:00+09:00">
-<meta property="article:modified_time" content="2026-10-27T00:00:00+09:00">
+<meta property="article:modified_time" content="2026-11-27T00:00:00+09:00">
 <meta name="google-site-verification" content="Og-iGasiwVbAcetzn0H82vPY5damjOoCzdJTnbObbFE">
 <meta name="naver-site-verification" content="38c50e5aa8a59faf08ed852ccf456adc9a5f00e8">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="style.css?v=mwvu954m">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"사춘기 아이와 해외캠프 (중2도 보내도 될까)","description":"말수가 줄고 방문을 닫는 사춘기 아이에게 해외캠프가 오히려 잘 맞는 이유와, 보내기 전 부모가 할 일.","datePublished":"2026-08-03","author":{"@type":"Organization","name":"러닝트래블"},"dateModified":"2026-10-27"}</script>
+<link rel="stylesheet" href="style.css?v=mx2v3197">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"사춘기 아이와 해외캠프 (중2도 보내도 될까)","description":"말수가 줄고 방문을 닫는 사춘기 아이에게 해외캠프가 오히려 잘 맞는 이유와, 보내기 전 부모가 할 일.","datePublished":"2026-08-03","author":{"@type":"Organization","name":"러닝트래블"},"dateModified":"2026-11-27"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://edujourney.co.kr/"},{"@type":"ListItem","position":2,"name":"캠프 가이드","item":"https://edujourney.co.kr/guide.html"},{"@type":"ListItem","position":3,"name":"사춘기 중학생 해외캠프","item":"https://edujourney.co.kr/guide-teenager.html"}]}</script>
 </head>
 <body>
@@ -186,7 +186,7 @@
       var qs = Object.keys(data).map(function(k){ return encodeURIComponent(k)+'='+encodeURIComponent(data[k]); }).join('&');
       var settled = false;
       function showDone(){ form.querySelectorAll('.form-row, .form-submit, .form-fine').forEach(function(el){ el.style.display='none'; }); document.getElementById('consultDone').hidden = false; }
-      function showFail(){ btn.disabled = false; btn.textContent = origTxt; alert("접수가 전달되지 않았습니다. 인터넷 연결을 확인하고 다시 보내 주세요. 급하시면 화면의 전화 상담 버튼으로 연락 주셔도 됩니다."); }
+      function showFail(){ btn.disabled = false; btn.textContent = origTxt; alert("접수가 전달되지 않았습니다. 인터넷 연결을 확인하고 다시 보내 주세요."); }
       function finish(ok){ if(settled) return; settled = true; if(ok) showDone(); else showFail(); }
       if(!EP){ console.warn("FORM_ENDPOINT 미설정 — 데모 모드"); setTimeout(function(){ finish(true); }, 500); return; }
       /* GAS 는 CORS 헤더가 없어 응답은 못 읽지만, no-cors fetch 는 서버에 닿으면 resolve·못 닿으면 reject 라 "전달됐는지"는 구분된다.
@@ -308,11 +308,10 @@
 <a href="elc-sfsu.html">샌프란시스코주립대학교</a></div>
       </div>
     </div>
-    <p class="footer-fine">러닝트래블 해외캠프 안내 페이지 · 일정과 비용은 항공·현지 사정에 따라 변경될 수 있습니다. 문의는 상담 신청 양식을 이용해 주세요.<br>본 페이지의 캠프·유학 자료와 사진 출처: 쏠루트 유학<br>광고전화는 정중히 사절합니다.<span class="footer-date">정보 업데이트 2026.10.27</span></p>
+    <p class="footer-fine">러닝트래블 해외캠프 안내 페이지 · 일정과 비용은 항공·현지 사정에 따라 변경될 수 있습니다. 문의는 상담 신청 양식을 이용해 주세요.<br>본 페이지의 캠프·유학 자료와 사진 출처: 쏠루트 유학<br>광고전화는 정중히 사절합니다.<span class="footer-date">정보 업데이트 2026.11.27</span></p>
   </div>
 </footer>
 <div class="float-bar">
-  <a class="float-tel" href="tel:01026355114" aria-label="전화 상담 010-2635-5114">전화 상담</a>
   <a class="float-cta" href="#consult">상담 신청</a>
 </div>
 <script defer src="https://xn--vb0by3y5wigqb.com/t.js" data-site="edujourney"></script>
