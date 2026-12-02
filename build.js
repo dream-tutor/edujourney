@@ -456,7 +456,9 @@ function consultSection(preset = {}) {
   // 토플면제는 졸업생·재수생·대학생도 받는다(data.js 대상 표기). GRADES 를 늘리면 학년 페이지가 새로 생기므로 폼에서만 더한다.
   const FORM_GRADES = [{ label: "초등 3학년", key: "초3" }, ...GRADES, { label: "고등학교 3학년", key: "고3" }, { label: "졸업생·재수생", key: "졸업" }, { label: "대학생", key: "대학" }];
   const gradeOpts = FORM_GRADES.map((g) => `<option value="${g.label}"${preset.grade === g.key ? " selected" : ""}>${g.label}</option>`).join("");
-  const summerOpt = `<option value="2027 여름캠프 사전 상담"${preset.camp === "summer" ? " selected" : ""}>2027 여름캠프 사전 상담</option>`;
+  // 마감한 캠프 페이지에서 연 상담 창은 여름캠프 사전 상담을 골라 둔다(2026-12-02 사장님 "내년 여름과정 미리 신청")
+  const summerPick = preset.camp === "summer" || !!(CAMPS[preset.camp] && CAMPS[preset.camp].closed);
+  const summerOpt = `<option value="2027 여름캠프 사전 상담"${summerPick ? " selected" : ""}>2027 여름캠프 사전 상담</option>`;
   // 상담 폼은 페이지 하단 고정 섹션이 아니라 팝업(모달)로 뜬다 — 상담 CTA(a[href$="#consult"]) 클릭 시 열림 (2026-08-24)
   return `<div class="consult-ov" id="consultOv" hidden>
   <div class="consult-box">
