@@ -441,7 +441,9 @@ ${consultSection()}`;
 }
 
 function consultSection(preset = {}) {
+  // 모집 마감(closed)한 캠프는 상담 폼 선택지에서 뺀다(2026-12-02 사장님) — 다시 열리면 closed 만 지우면 돌아온다
   const campOpts = Object.values(CAMPS)
+    .filter((c) => !c.closed)
     .map((c) => `<option value="${c.name}"${c.country === "japan" ? ' data-lang="일본어"' : ""}${preset.camp === c.slug ? " selected" : ""}>${c.name}</option>`)
     .join("");
   const studyOpts = [...Object.values(STUDY), STPAUL, ELC]
