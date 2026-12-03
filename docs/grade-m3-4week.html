@@ -22,7 +22,7 @@
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="style.css?v=mx5r2o8a">
+<link rel="stylesheet" href="style.css?v=mx6949pc">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"중학교 3학년 4주 캠프 | 중학교 3학년 4주 해외 겨울캠프","description":"중학교 3학년 학생의 4주 해외캠프. 뉴질랜드 겨울캠프(3주 690만원 · 4주 810만원 · 7주 1,190만원) 참가 가능.","url":"https://edujourney.co.kr/grade-m3-4week.html","datePublished":"2026-07-19","dateModified":"2026-12-02","inLanguage":"ko-KR"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://edujourney.co.kr/"},{"@type":"ListItem","position":2,"name":"중학생 캠프","item":"https://edujourney.co.kr/middle.html"},{"@type":"ListItem","position":3,"name":"중학교 3학년 캠프","item":"https://edujourney.co.kr/grade-m3.html"},{"@type":"ListItem","position":4,"name":"중학교 3학년 4주 캠프","item":"https://edujourney.co.kr/grade-m3-4week.html"}]}</script>
 </head>
@@ -192,7 +192,7 @@
       var qs = Object.keys(data).map(function(k){ return encodeURIComponent(k)+'='+encodeURIComponent(data[k]); }).join('&');
       var settled = false;
       function showDone(){ form.querySelectorAll('.form-row, .form-submit, .form-fine').forEach(function(el){ el.style.display='none'; }); document.getElementById('consultDone').hidden = false; }
-      function showFail(){ btn.disabled = false; btn.textContent = origTxt; alert("접수가 전달되지 않았습니다. 인터넷 연결을 확인하고 다시 보내 주세요."); }
+      function showFail(){ btn.disabled = false; btn.textContent = origTxt; alert("접수가 전달되지 않았습니다. 인터넷 연결을 확인하고 다시 보내 주세요. 급하시면 화면의 전화 상담 버튼으로 연락 주셔도 됩니다."); }
       function finish(ok){ if(settled) return; settled = true; if(ok) showDone(); else showFail(); }
       if(!EP){ console.warn("FORM_ENDPOINT 미설정 — 데모 모드"); setTimeout(function(){ finish(true); }, 500); return; }
       /* GAS 는 CORS 헤더가 없어 응답은 못 읽지만, no-cors fetch 는 서버에 닿으면 resolve·못 닿으면 reject 라 "전달됐는지"는 구분된다.
@@ -318,6 +318,7 @@
   </div>
 </footer>
 <div class="float-bar">
+  <a class="float-tel" href="tel:01026355114" aria-label="전화 상담 010-2635-5114">전화 상담</a>
   <a class="float-cta" href="#consult">상담 신청</a>
 </div>
 <script defer src="https://xn--vb0by3y5wigqb.com/t.js" data-site="edujourney"></script>
