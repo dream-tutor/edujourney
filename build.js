@@ -441,6 +441,63 @@ ${consultSection()}`;
   });
 }
 
+// 문의 남기기 /ask — 전화를 받지 못했을 때 사장님이 이 주소를 문자로 보낸다(2026-12-03 사장님 "유학교육도 ASK 페이지 만들어줘~").
+//   GitHub Pages 는 /ask 요청에 ask.html 을 200 으로 내준다(/about → about.html 과 같다). 문자에서 링크가 끊기지 않게 영문 주소.
+//   폼은 다른 장과 같은 consultSection() 그대로(칸 이름·검사·전송·완료 화면·t.js 집계) — 과정은 홈처럼 아무것도 골라 두지 않는다.
+//   다른 장에서는 '상담 신청'을 눌러야 뜨는 창이지만, 이 장에서만 머리의 <style> 로 창을 본문에 펼쳐 두고
+//   우하단 [전화 상담][상담 신청] 띠는 통째로 숨긴다(폼이 이미 보이므로). 공용 style.css·page()·consultSection() 은 그대로.
+//   noindex·canonical 은 자기 주소(/ask). 404 처럼 pages 에 넣지 않아 사이트맵·RSS(→ IndexNow 중앙 크론)에 없고, 다른 장에서 링크하지 않는다.
+const ASK = {
+  file: "ask.html",
+  url: `${BASE_URL}/ask`,
+  title: "문의 남기기 | 러닝트래블",
+  h1: "전화를 받지 못해 죄송합니다",
+  lead: "여기에 남겨 주시면 확인하는 대로 연락드리겠습니다.",
+};
+ASK.desc = `${ASK.h1}. ${ASK.lead}`;
+function buildAsk() {
+  const swap = (s, from, to) => {
+    if (!from.test(s)) throw new Error(`ask.html: 상담 폼 틀이 바뀌어 ${from} 자리를 찾지 못했습니다`);
+    return s.replace(from, to);
+  };
+  let consult = consultSection({ title: ASK.h1, copy: ASK.lead, points: [] });
+  consult = swap(consult, /<h2>([^<]*)<\/h2>/, "<h1>$1</h1>"); // 이 장의 제목은 h1
+  consult = swap(consult, /\s*<ul class="consult-points">\s*<\/ul>/, ""); // 빈 목록 빼기 — 폼 위에는 제목과 한 줄만
+  const css = `<style>
+/* 문의 남기기(/ask) 전용: 상담 창을 본문에 펼치고, 우하단 전화·상담 띠와 tel: 링크를 숨긴다 */
+.consult-ov,.consult-ov[hidden]{display:block!important;position:static;inset:auto;z-index:auto;background:none;padding:0}
+.consult-box{max-width:none;max-height:none;overflow:visible;border-radius:0;box-shadow:none}
+.consult-x{display:none!important}
+.consult-ov .consult{border-radius:0;padding:28px 0 48px}
+.consult-ov .consult-grid{max-width:680px}
+.consult-copy h1{font-size:clamp(23px,3.4vw,30px);font-weight:800;line-height:1.35;margin-bottom:8px}
+.consult-copy>p{margin-bottom:0}
+#consult{scroll-margin-top:72px}
+.float-bar,a[href^="tel:"]{display:none!important}
+body{overflow:visible!important}
+</style>`;
+  // 머리글·바닥글의 '상담 신청'(#consult)을 누르면 공용 스크립트가 창 열기만 하므로, 이 장에서는 펼쳐 둔 폼으로 옮겨 준다
+  const js = `<script>
+document.addEventListener('click', function(e){
+  var a = e.target.closest && e.target.closest('a[href$="#consult"]');
+  if(!a) return;
+  var m = document.querySelector('details.mnav[open]'); if(m) m.open = false;
+  var c = document.getElementById('consult'); if(c) c.scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+</script>`;
+  const p = page({ file: ASK.file, title: ASK.title, desc: ASK.desc, body: `\n${consult}\n`, crumbs: [], noindex: true });
+  let html = p.html;
+  html = swap(html, /<meta name="robots" content="noindex,follow">/, `$&\n<link rel="canonical" href="${ASK.url}">`);
+  html = swap(html, new RegExp(`<meta property="og:url" content="${BASE_URL}/${ASK.file}">`), `<meta property="og:url" content="${ASK.url}">`);
+  html = swap(html, /<\/head>/, `${css}\n</head>`);
+  html = swap(html, /<\/body>/, `${js}\n</body>`);
+  // fitTitle()·fitDesc() 가 글을 자르거나 바꾸지 않았는지 — 문자·메신저 미리보기에 그대로 뜨는 글이다
+  for (const need of [`<title>${esc(ASK.title)}</title>`, `<meta name="description" content="${esc(ASK.desc)}">`, `<meta property="og:title" content="${esc(ASK.title)}">`, `<meta property="og:description" content="${esc(ASK.desc)}">`]) {
+    if (!html.includes(need)) throw new Error(`ask.html: ${need} 가 결과에 없습니다(제목·설명 맞춤 함수가 바꿨는지 볼 것)`);
+  }
+  return { file: p.file, html };
+}
+
 function consultSection(preset = {}) {
   // 모집 마감(closed)한 캠프는 상담 폼 선택지에서 뺀다(2026-12-02 사장님) — 다시 열리면 closed 만 지우면 돌아온다
   const campOpts = Object.values(CAMPS)
@@ -4045,6 +4102,8 @@ for (const p of PROGRAMS) if (p.detail) pages.push(buildProgram(p)); // 추천 �
 for (const p of pages) fs.writeFileSync(path.join(OUT, p.file), p.html);
 const notFound = buildNotFound(); // 사이트맵·RSS 제외 — pages 에 넣지 않는다
 fs.writeFileSync(path.join(OUT, notFound.file), notFound.html);
+const askPage = buildAsk(); // 문의 남기기 /ask — noindex, 사이트맵·RSS 제외라 pages 에 넣지 않는다
+fs.writeFileSync(path.join(OUT, askPage.file), askPage.html);
 // 넓은 표 감싸개는 키보드·스크린리더로 닿을 수 있어야 한다(tabindex="0" role="region" aria-label="표 이름").
 // 새 표를 만들고 속성을 빠뜨리면 여기서 알려 준다.
 for (const p of pages) {
@@ -4077,7 +4136,7 @@ const rssItems = [
 ].map((it) => `  <item>\n    <title>${esc(it.title)}</title>\n    <link>${it.link}</link>\n    <guid isPermaLink="false">${it.link}#${esc(it.title)}</guid>\n    <pubDate>${it.date}</pubDate>\n    <description>${esc(it.desc)}</description>\n  </item>`).join("\n");
 fs.writeFileSync(path.join(OUT, "rss.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0">\n<channel>\n  <title>러닝트래블 — 해외캠프 안내</title>\n  <link>${BASE_URL}</link>\n  <description>${rssAllCountries} 해외캠프 모집 소식과 캠프·유학 가이드</description>\n  <language>ko</language>\n${rssItems}\n</channel>\n</rss>`);
 
-console.log(`생성 완료: ${pages.length}개 페이지 + 404.html + style.css + sitemap/robots/rss/CNAME → docs/`);
+console.log(`생성 완료: ${pages.length}개 페이지 + 404.html + ask.html + style.css + sitemap/robots/rss/CNAME → docs/`);
 if (!FORM_ENDPOINT) console.warn("⚠ FORM_ENDPOINT 미설정 — 상담 양식 데모 모드 (gas-form.gs 배포 후 data.js에 입력)");
 
 // 검색 결과 설명문 길이 맞춤 (2026-10-02 사장님 지시 "너무 긴 설명이라 잘리는 것 수정").
