@@ -667,8 +667,8 @@ function buildIndex() {
     <div class="hs-slide">
       <div class="wrap hero-inner">
         <p class="hero-kicker">중·고등 유학</p>
-        <h1>캠프로 확인했다면,<br>유학으로 이어갑니다</h1>
-        <p class="hero-sub">뉴질랜드는 캠프와 같은 학교로, 캐나다는 같은 교육청으로 이어집니다.<br>10주 한 텀부터 졸업까지, 법적 가디언과 월간 리포트가 붙는 관리형 유학입니다.</p>
+        <h1>캠프를 거치지 않아도<br>바로 시작하는 유학</h1>
+        <p class="hero-sub">뉴질랜드 공립학교와 캐나다 나이아가라 교육청.<br>10주 한 텀부터 졸업까지, 법적 가디언과 월간 리포트가 붙는 관리형 유학입니다.</p>
         <div class="hero-actions">
           <a class="btn btn-coral" href="study.html">유학 과정 보기</a>
           <a class="btn btn-line" href="#consult">상담 신청</a>
@@ -766,8 +766,8 @@ function buildIndex() {
 
 <section class="section" id="programs">
   <div class="wrap">
-    <h2 class="sec-title">캠프 다음도 안내합니다</h2>
-    <p class="sec-sub">겨울캠프에서 시작해 교환학생, 유학, 국내에서 영어로 다니는 학교, 대학 진학까지. 학생의 학년과 목적에 따라 맞는 길이 다릅니다.</p>
+    <h2 class="sec-title">유학·교환학생·대학 진학</h2>
+    <p class="sec-sub">교환학생, 중·고등 유학, 국내에서 영어로 다니는 학교, 해외 대학 진학. 캠프를 다녀오지 않아도 바로 신청할 수 있고, 학년과 목적에 따라 맞는 길이 다릅니다.</p>
     <div class="prog-grid">
       ${PROGRAMS.map((p) => `<a class="prog-card" href="${p.href}"><span class="prog-kicker">${p.kicker}</span><h3>${p.name}</h3><p>${p.blurb}</p><span class="camp-more">자세히 보기 →</span></a>`).join("\n")}
     </div>
@@ -781,7 +781,7 @@ ${foldSection(safetySection())}
     <details class="sec-fold"><summary><h2 class="sec-title">어떤 캠프를 골라야 할지 모르겠다면</h2></summary>
     <div class="fit-grid">
       <div><strong>처음 나가는 초등학생이라면</strong><p>3주짜리가 무난합니다. 학교에서 버디 친구를 붙여주는 <a href="canada-3week.html">캐나다 3주</a>나, 1월이 여름이라 지내기 좋은 <a href="newzealand.html">뉴질랜드</a>로 시작하는 집이 많습니다.</p></div>
-      <div><strong>유학을 진지하게 고민 중이라면</strong><p>바로 보내지 마시고 <a href="canada-7week.html">캐나다 7주</a>부터 겪어보게 하세요. 사립학교 수업을 그대로 다녀보고 결정해도 늦지 않습니다.</p></div>
+      <div><strong>유학을 진지하게 고민 중이라면</strong><p>캠프 없이 <a href="study.html">중·고등 유학</a>으로 바로 시작할 수 있습니다. 먼저 겪어보고 싶다면 사립학교 수업을 그대로 듣는 <a href="canada-7week.html">캐나다 7주</a> 같은 과정도 있습니다.</p></div>
       <div><strong>영어가 아직 자신 없다면</strong><p><a href="newzealand.html">뉴질랜드 캠프</a>가 부담이 덜합니다. 1월엔 캠프생끼리 영어수업으로 몸을 풀고, 2월에 현지 수업에 들어가는 순서라서요.</p></div>
       <div><strong>일본어에 빠진 중고생이라면</strong><p><a href="japan.html">교토 2주</a> 다녀오면 일본어 진로를 계속 갈지 본인 입으로 답이 나옵니다.</p></div>
       <div><strong>말하기 연습량이 절실하다면</strong><p><a href="philippines.html">필리핀 클락</a>이 답입니다. 매일 1:1 수업만 4시간입니다. 다른 어느 캠프보다 입을 여는 시간이 깁니다.</p></div>
@@ -816,13 +816,13 @@ ${foldSection(applySection()).replace(`class="section"`, `class="section alt"`).
 
 <section class="section" id="study">
   <div class="wrap">
-    <h2 class="sec-title">캠프만 하는 곳이 아닙니다 — 중·고등 유학</h2>
-    <p class="sec-sub">캠프로 가능성을 확인했다면 그 다음을 준비할 차례입니다. 캠프와 같은 학교·같은 교육청으로 이어지는 정규 유학 과정을 직접 진행합니다. 캠프를 다녀오지 않은 학생도 상담받으실 수 있습니다.</p>
+    <h2 class="sec-title">중·고등 유학</h2>
+    <p class="sec-sub">뉴질랜드와 캐나다 현지 학교에 다니는 정규 유학 과정입니다. 캠프를 먼저 다녀올 필요 없이 바로 준비할 수 있습니다.</p>
     <div class="camp-grid">
       <a class="camp-card" href="study-newzealand.html">
         <span class="camp-flag">🇳🇿 뉴질랜드</span>
         <h3>뉴질랜드 중·고등 유학</h3>
-        <p class="camp-tag">겨울캠프의 그 학교, Waiuku College에서 10주 한 텀부터 졸업까지</p>
+        <p class="camp-tag">공립학교 Waiuku College에서 10주 한 텀부터 졸업까지</p>
         <dl class="camp-meta">
           <div><dt>대상</dt><dd>중1~고2</dd></div>
           <div><dt>기간</dt><dd>텀(10주)~학년 단위</dd></div>
@@ -1417,8 +1417,8 @@ function buildAbout() {
   </div>
 </div></section>
 <section class="section"><div class="wrap">
-  <h2 class="sec-title">캠프 너머까지 같이 봅니다</h2>
-  <p class="sec-sub">캠프를 다녀온 뒤 유학이나 대학 진학으로 이어지는 학생이 많습니다. 그때도 같은 기준으로 안내합니다.</p>
+  <h2 class="sec-title">캠프도, 유학도 상담합니다</h2>
+  <p class="sec-sub">방학 캠프만 다녀오는 학생도, 캠프 없이 유학이나 교환학생, 대학 진학을 바로 준비하는 학생도 같은 기준으로 안내합니다.</p>
   ${sitePhotos("about")}
   <div class="fit-grid" style="margin-top:18px">
     ${STRENGTHS.map(([t, d]) => `<div><strong>${t}</strong><p>${d}</p></div>`).join("\n")}
@@ -1838,7 +1838,7 @@ function buildStudyHub() {
   const body = `
 <section class="section"><div class="wrap">
   <h2 class="sec-title">러닝트래블이 안내하는 3가지 길</h2>
-  <p class="sec-sub">두 곳은 저희 겨울캠프가 진행되는 바로 그 학교·교육청이고, 한 곳은 서울 대치동에 있습니다. 캠프를 다녀오지 않은 학생도 상담받으실 수 있습니다.</p>
+  <p class="sec-sub">두 곳은 뉴질랜드와 캐나다, 한 곳은 서울 대치동에 있습니다. 캠프를 다녀오지 않아도 바로 시작할 수 있습니다.</p>
   <div class="camp-grid">
     ${Object.values(STUDY).map(studyCard).join("\n")}
     ${studyCard({ ...STPAUL, flag: "🏫", type: "대치동 · 전 과목 영어 수업" })}
@@ -1855,14 +1855,14 @@ function buildStudyHub() {
 </div></section>
 
 <section class="section"><div class="wrap narrow">
-  <h2 class="sec-title">캠프에서 유학으로, 저희가 권하는 순서</h2>
+  <h2 class="sec-title">유학은 이렇게 시작합니다</h2>
   <ol class="step-list">
-    <li>겨울캠프 3~7주로 현지 학교와 홈스테이 생활을 직접 겪어봅니다</li>
-    <li>아이의 적응력·의지를 확인한 뒤 텀(학기) 단위로 짧게 시작합니다</li>
+    <li>상담에서 학년·영어 수준·예산을 듣고 나라와 기간을 정합니다</li>
+    <li>뉴질랜드는 10주 한 텀, 캐나다는 학기 단위로 바로 시작할 수 있습니다</li>
     <li>잘 맞으면 연장, 뉴질랜드는 NCEA, 캐나다는 온타리오 졸업장까지 이어집니다</li>
     <li>해외 출국이 부담스럽다면 대치동에서 전 과목 영어로 공부하는 길도 있습니다</li>
   </ol>
-  <p class="sec-sub" style="margin-top:16px">뉴질랜드 유학은 <a href="newzealand.html">뉴질랜드 겨울캠프</a>와 같은 학교, 캐나다 관리형은 <a href="canada-3week.html">캐나다 3주 캠프</a>와 같은 교육청에서 진행됩니다. 준비 일정은 <a href="study-process.html">유학 준비 절차</a>에 월 단위로 정리해 두었습니다.</p>
+  <p class="sec-sub" style="margin-top:16px">캠프는 필수가 아닙니다. 미리 겪어보고 싶은 학생이라면, 뉴질랜드 유학은 <a href="newzealand.html">뉴질랜드 겨울캠프</a>와 같은 학교, 캐나다 관리형은 <a href="canada-3week.html">캐나다 3주 캠프</a>와 같은 교육청에서 진행됩니다. 준비 일정은 <a href="study-process.html">유학 준비 절차</a>에 월 단위로 정리해 두었습니다.</p>
   <p class="sec-sub" style="margin-top:10px">고3 졸업(예정)생·재수생이라면 중·고등 유학 대신 <a href="elc.html">미국·캐나다 대학 토플면제교육원</a> — 국내 6개월 과정으로 TOEFL 없이 대학에 진학하는 길을 보세요.</p>
 </div></section>
 
@@ -1947,8 +1947,8 @@ function buildStudy(key) {
 <section class="section"><div class="wrap narrow">
   <h2 class="sec-title-sm">유학이 아직 망설여진다면</h2>
   <p>${key === "study-newzealand"
-    ? `같은 학교에서 진행하는 <a href="newzealand.html"><strong>뉴질랜드 겨울캠프</strong></a>(3~7주)로 먼저 겪어보세요. 캠프 후 현지에서 바로 텀 단위 연장도 가능합니다.`
-    : `같은 교육청에서 진행하는 <a href="canada-3week.html"><strong>캐나다 3주 겨울캠프</strong></a>로 먼저 겪어보세요. 캠프는 유학 결정 전 아이의 적응력을 확인하는 가장 안전한 방법입니다.`}</p>
+    ? `같은 학교에서 진행하는 <a href="newzealand.html"><strong>뉴질랜드 겨울캠프</strong></a>(3~7주)로 먼저 겪어보는 방법도 있습니다. 유학에 꼭 필요한 과정은 아닙니다. 캠프 후 현지에서 바로 텀 단위 연장도 가능합니다.`
+    : `같은 교육청에서 진행하는 <a href="canada-3week.html"><strong>캐나다 3주 겨울캠프</strong></a>로 먼저 겪어보는 방법도 있습니다. 유학에 꼭 필요한 과정은 아니며, 바로 시작하는 것도 가능합니다.`}</p>
   <p style="margin-top:14px">해외로 나가는 것 자체가 부담이라면 <a href="stpaul.html">세인트폴 대치 아카데미</a>처럼 국내에서 전 과목 영어로 공부하는 길도 있습니다. <a href="stpaul-vs-abroad.html">항목별 비교</a></p>
   <p class="sec-sub" style="margin-top:16px">학년별 안내: ${STUDY_GRADES.map((g) => `<a href="${g.slug}.html">${g.key}</a>`).join(" · ")}</p>
   <p class="sec-sub" style="margin-top:10px">다른 과정: ${Object.values(STUDY).filter((x) => x.slug !== s.slug).map((x) => `<a href="${x.slug}.html">${x.name}</a>`).join(" · ")} · <a href="study-compare.html">두 나라 비교표</a> · <a href="study.html">유학 전체 안내</a></p>
@@ -3165,8 +3165,8 @@ function buildStudyCompare() {
 <section class="section"><div class="wrap narrow">
   <h2 class="sec-title-sm">고르기 어렵다면</h2>
   <p>두 나라 모두 저희 겨울캠프가 같은 학교·같은 교육청에서 진행됩니다.
-  <a href="newzealand.html">뉴질랜드 캠프</a>나 <a href="canada-3week.html">캐나다 3주 캠프</a>를 다녀오면 아이 입에서 답이 나옵니다.
-  캠프를 유학 사전답사로 쓰시는 가정이 많은 이유입니다.</p>
+  <a href="newzealand.html">뉴질랜드 캠프</a>나 <a href="canada-3week.html">캐나다 3주 캠프</a>로 미리 가 보는 방법도 있습니다.
+  캠프 없이 바로 유학을 시작해도 됩니다. 어느 나라가 맞을지는 상담에서 같이 정합니다.</p>
 </div></section>`;
   return studyPage({
     file: "study-compare.html",
