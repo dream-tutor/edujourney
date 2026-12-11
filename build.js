@@ -9,6 +9,9 @@ const { SITE_PHOTOS } = require("./photos.js");
 const { PROGRAM_TAGS, REVIEWS, PROGRAMS, STRENGTHS } = require("./extra-data.js"); // 2026-09-05 후기·추천 프로그램·태그
 const { ELC_UNIV_DETAIL, ELC_SUNY, ELC_SETTLEMENT, ELC_SCHOLARSHIP, ELC_GLOSSARY, ELC_PARTNERS, ELC_REASONS, ELC_FLOW, ELC_PHOTOS } = require("./elc-data.js");
 const CAMP_COUNT = Object.keys(CAMPS).length;
+// 이번 시즌 캠프가 모두 모집 마감(closed)일 때 — 2026-12-11 뉴질랜드까지 마감(사장님 "겨울캠프 마쳤으니 반영").
+//   빈 목록('모집 중인 캠프는 입니다')·빈 선택지 묶음·'모집' 꼬리표 대신 마감 안내를 쓴다. 다음 시즌 CAMPS 를 넣으면 저절로 원래대로.
+const ALL_CLOSED = Object.values(CAMPS).every((c) => c.closed);
 const GUIDES = [...require("./guides.js"), ...require("./guides2.js"), ...require("./guides3.js")];
 const STUDY_GUIDES = require("./guides-study.js");
 const ALL_GUIDES = [...GUIDES, ...STUDY_GUIDES];
@@ -537,7 +540,7 @@ function consultSection(preset = {}) {
       </div>
       <div class="form-row two">
         <label>자녀 학년<select name="학년"><option value="">선택해 주세요</option>${gradeOpts}<option value="기타">기타</option></select></label>
-        <label>관심 캠프<select name="관심캠프"><option value="">선택해 주세요</option><optgroup label="겨울캠프">${campOpts}</optgroup><optgroup label="여름캠프">${summerOpt}</optgroup><optgroup label="유학·진학 과정">${studyOpts}</optgroup><option value="추천 받고 싶어요">추천 받고 싶어요</option></select></label>
+        <label>관심 캠프<select name="관심캠프"><option value="">선택해 주세요</option>${campOpts ? `<optgroup label="겨울캠프">${campOpts}</optgroup>` : ""}<optgroup label="여름캠프">${summerOpt}</optgroup><optgroup label="유학·진학 과정">${studyOpts}</optgroup><option value="추천 받고 싶어요">추천 받고 싶어요</option></select></label>
       </div>
       <div class="form-row two">
         <label><span id="langLab">${langLabel} 수준</span><select name="영어수준"><option value="">선택해 주세요</option><option>이제 막 배우는 단계</option><option>짧은 문장으로 대화 가능</option><option>일상 대화 가능</option><option>자유롭게 대화 가능</option></select></label>
@@ -655,12 +658,13 @@ function buildIndex() {
   <div class="hs-track">
     <div class="hs-slide">
       <div class="wrap hero-inner">
-        <p class="hero-kicker">${SEASON_LABEL} 해외캠프 모집</p>
+        <p class="hero-kicker">${SEASON_LABEL} 해외캠프 ${ALL_CLOSED ? "모집 마감" : "모집"}</p>
         <h1>겨울방학 3주,<br>캐나다 학교에 다녀보면 어떨까요</h1>
         <p class="hero-sub">현지 학교 수업에 직접 들어가는 스쿨링부터 대학 캠퍼스 영어캠프까지. 캐나다·뉴질랜드·일본·말레이시아·필리핀 ${CAMP_COUNT}개 과정,<br>캠프마다 한국인 인솔자와 현지 관리자가 함께 관리합니다.</p>
         <div class="hero-actions">
-          <a class="btn btn-coral" href="#camps">${SEASON_LABEL} 캠프 보기</a>
-          <a class="btn btn-line" href="compare.html">한눈에 비교하기</a>
+          ${ALL_CLOSED ? `<a class="btn btn-coral" href="summer.html">2027 여름캠프 사전 상담</a>
+          <a class="btn btn-line" href="#camps">${SEASON_LABEL} 캠프 보기</a>` : `<a class="btn btn-coral" href="#camps">${SEASON_LABEL} 캠프 보기</a>
+          <a class="btn btn-line" href="compare.html">한눈에 비교하기</a>`}
         </div>
       </div>
     </div>
@@ -748,7 +752,7 @@ function buildIndex() {
 <section class="section" id="camps">
   <div class="wrap">
     <h2 class="sec-title">${SEASON_LABEL} 캠프 라인업</h2>
-    <p class="sec-sub">스쿨링·영어캠프·어학연수까지, 아이의 나이와 목적에 맞는 캠프를 고르세요. 인솔자와 현지 관리자가 함께합니다.</p>
+    <p class="sec-sub">${ALL_CLOSED ? `${SEASON_LABEL} 모집은 모두 마감되었습니다. 과정 구성과 비용은 다음 시즌을 준비하실 때 참고해 주세요.` : "스쿨링·영어캠프·어학연수까지, 아이의 나이와 목적에 맞는 캠프를 고르세요. 인솔자와 현지 관리자가 함께합니다."}</p>
     ${Object.values(CAMPS).filter((c) => promoOf(c)).map((c) => `<p class="promo-bar"${promoAttr(c.promo)}><a href="${c.slug}.html"><span class="promo-bar-tag">${c.promo.badge}</span><span><strong>${c.name}</strong> — ${c.promo.short}</span><span class="promo-bar-go">자세히 보기 →</span></a></p>`).join("")}
     <div class="camp-grid">${Object.values(CAMPS).map(campCard).join("\n")}</div>
     <div class="btn-row"><a class="btn btn-navy" href="compare.html">${CAMP_COUNT}개 캠프 한눈에 비교하기 →</a>
@@ -1523,7 +1527,7 @@ function buildCountry(ct) {
 ${consultSection({ camp: ct.camps[0] })}`;
   return page({
     file: `country-${ct.slug}.html`,
-    title: `${ct.name} 겨울캠프·스쿨링 캠프 안내 | ${SEASON_LABEL} 모집`,
+    title: `${ct.name} 겨울캠프·스쿨링 캠프 안내 | ${SEASON_LABEL} ${camps.every((c) => c.closed) ? "일정·비용" : "모집"}`,
     desc: `${ct.name} 해외 겨울캠프 총정리 — ${camps.map((c) => `${c.name}(${c.price})`).join(", ")}. 홈스테이·인솔자 동행·학부모 실시간 공유.`,
     hero, body,
   });
@@ -1559,7 +1563,7 @@ function buildAgeGroup(a) {
 ${consultSection()}`;
   return page({
     file: `${a.slug}.html`,
-    title: `${a.label} 해외 겨울캠프 추천 | ${a.kw} — ${SEASON_LABEL} 모집`,
+    title: `${a.label} 해외 겨울캠프 추천 | ${a.kw} — ${SEASON_LABEL} ${fits.every((c) => c.closed) ? "일정·비용" : "모집"}`,
     desc: `${a.label}이 참가할 수 있는 해외 겨울캠프 — ${fits.map((c) => c.name).join(", ")}. 인솔자 동행·홈스테이·실시간 공유.`,
     hero, body,
   });
@@ -1670,7 +1674,7 @@ function buildSummerHub() {
   <h2 class="sec-title-sm" style="margin-top:26px">국가별 여름 캠프 방향</h2>
   <div class="fit-grid">
     ${SUMMER_COUNTRIES.map((s) => `<div><strong><a href="summer-${s.slug}.html">${s.name} 여름캠프</a></strong><p>${s.note}</p></div>`).join("\n")}
-    <div><strong>겨울이 더 맞다면</strong><p>기간이 긴 겨울 시즌이 스쿨링에는 더 유리합니다. <a href="index.html#camps">${SEASON_LABEL} 캠프</a>를 먼저 보세요.</p></div>
+    <div><strong>겨울이 더 맞다면</strong><p>기간이 긴 겨울 시즌이 스쿨링에는 더 유리합니다. ${ALL_CLOSED ? `<a href="index.html#camps">${SEASON_LABEL} 캠프</a>는 모집이 마감되었고, 다음 겨울 일정은 상담 때 안내합니다.` : `<a href="index.html#camps">${SEASON_LABEL} 캠프</a>를 먼저 보세요.`}</p></div>
   </div>
   <h2 class="sec-title-sm" style="margin-top:34px">사전 상담을 남겨두면</h2>
   <ul class="check-list">
@@ -1700,7 +1704,7 @@ function buildSummerCountry(s) {
   <p class="lead">${s.note}</p>
   <p>2027 여름 ${s.name} 과정은 일정 확정 단계입니다. 사전 상담을 남겨두시면 모집 시작과 동시에 일정·비용을 가장 먼저 안내드리고,
   아이 학년과 목적에 맞는지 함께 판단해 드립니다. 운영 방식은 겨울 시즌과 동일합니다 — 인솔자 동행, 교육기관 검증 숙소, 학부모 실시간 공유.</p>
-  ${winterCamps.length ? `<h2 class="sec-title-sm" style="margin-top:30px">겨울 시즌 ${s.name} 캠프를 먼저 볼 수도 있습니다</h2>
+  ${winterCamps.length ? `<h2 class="sec-title-sm" style="margin-top:30px">${winterCamps.every((c) => c.closed) ? `${SEASON_LABEL} ${s.name} 캠프 구성도 참고해 보세요` : `겨울 시즌 ${s.name} 캠프를 먼저 볼 수도 있습니다`}</h2>
   <div class="camp-grid">${winterCamps.map(campCard).join("\n")}</div>` : ""}
   <p class="sec-sub" style="margin-top:20px">다른 나라 여름캠프: ${SUMMER_COUNTRIES.filter((x) => x.slug !== s.slug).map((x) => `<a href="summer-${x.slug}.html">${x.name}</a>`).join(" · ")} · <a href="summer.html">여름캠프 전체 안내</a></p>
 </div></section>
@@ -1752,7 +1756,7 @@ function buildInfoCountry(ic) {
     <span>${ic.name}을 포함해 아이에게 맞는 나라를 찾고 있다면</span>
     <a class="btn btn-navy" href="#consult">맞춤 상담 남기기 →</a>
   </div>
-  <p class="sec-sub" style="margin-top:24px">현재 정규 모집 중인 캠프는 ${openCountries.map((ct) => `<a href="country-${ct.slug}.html">${ct.name}</a>`).join(" · ")}입니다.
+  <p class="sec-sub" style="margin-top:24px">${openCountries.length ? `현재 정규 모집 중인 캠프는 ${openCountries.map((ct) => `<a href="country-${ct.slug}.html">${ct.name}</a>`).join(" · ")}입니다.` : `${SEASON_LABEL} 정규 캠프는 모두 모집이 마감되었고, 다음 시즌 일정은 상담 때 안내합니다.`}
   ${ownLine}
   다른 나라 가이드: ${INFO_COUNTRIES.filter((x) => x.slug !== ic.slug).map((x) => `<a href="info-${x.slug}.html">${x.name}</a>`).join(" · ")}</p>
 </div></section>
@@ -4131,7 +4135,9 @@ const rssClosed = Object.values(CAMPS).filter((c) => c.closed);
 const rssOpenCountries = [...new Set(rssOpen.map((c) => c.countryName))].join("·");
 const rssAllCountries = [...new Set(Object.values(CAMPS).map((c) => c.countryName))].join("·");
 const rssItems = [
-  { title: `${SEASON_LABEL} 해외캠프 ${CAMP_COUNT}종 — ${rssOpenCountries} 모집`, link: `${BASE_URL}/`, date: "Tue, 21 Jul 2026 09:00:00 +0900", desc: `${rssOpen.map((c) => c.name).join(", ")} 모집.${rssClosed.length ? ` ${rssClosed.map((c) => c.name).join(", ")} 모집 마감.` : ""}` },
+  rssOpen.length
+    ? { title: `${SEASON_LABEL} 해외캠프 ${CAMP_COUNT}종 — ${rssOpenCountries} 모집`, link: `${BASE_URL}/`, date: "Tue, 21 Jul 2026 09:00:00 +0900", desc: `${rssOpen.map((c) => c.name).join(", ")} 모집.${rssClosed.length ? ` ${rssClosed.map((c) => c.name).join(", ")} 모집 마감.` : ""}` }
+    : { title: `${SEASON_LABEL} 해외캠프 ${CAMP_COUNT}종 — 모집 마감`, link: `${BASE_URL}/`, date: "Tue, 21 Jul 2026 09:00:00 +0900", desc: `${rssClosed.map((c) => c.name).join(", ")} 모집 마감. 2027 여름캠프 사전 상담을 받습니다.` },
   ...ALL_GUIDES.map((g) => ({ title: `[${g.cat === "study" ? "유학 가이드" : "캠프 가이드"}] ${g.title}`, link: `${BASE_URL}/${g.slug}.html`, date: new Date(g.date + "T09:00:00+09:00").toUTCString(), desc: g.desc })),
 ].map((it) => `  <item>\n    <title>${esc(it.title)}</title>\n    <link>${it.link}</link>\n    <guid isPermaLink="false">${it.link}#${esc(it.title)}</guid>\n    <pubDate>${it.date}</pubDate>\n    <description>${esc(it.desc)}</description>\n  </item>`).join("\n");
 fs.writeFileSync(path.join(OUT, "rss.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0">\n<channel>\n  <title>러닝트래블 — 해외캠프 안내</title>\n  <link>${BASE_URL}</link>\n  <description>${rssAllCountries} 해외캠프 모집 소식과 캠프·유학 가이드</description>\n  <language>ko</language>\n${rssItems}\n</channel>\n</rss>`);
