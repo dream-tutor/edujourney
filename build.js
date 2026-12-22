@@ -3,7 +3,7 @@
 // ============================================================
 const fs = require("fs");
 const path = require("path");
-const { BASE_URL, SEASON_LABEL, FORM_ENDPOINT, PHONE, CAMPS, COMMON, GRADES, AGE_GROUPS, COUNTRIES, STUDY, STPAUL, ELC, ELC_AUDIENCES, SCHEDULES, CAMP_FAQ } = require("./data.js");
+const { BASE_URL, SEASON_LABEL, FORM_ENDPOINT, PHONE, CAMPS, COMMON, GRADES, AGE_GROUPS, COUNTRIES, STUDY, STPAUL, ELC, ELC_AUDIENCES, SCHEDULES, CAMP_FAQ, CAMP_FAQ_SWAP } = require("./data.js");
 const { STPAUL_DETAIL, STUDY_INFO, STUDY_GRADES } = require("./study-data.js");
 const { SITE_PHOTOS } = require("./photos.js");
 const { PROGRAM_TAGS, REVIEWS, PROGRAMS, STRENGTHS } = require("./extra-data.js"); // 2026-09-05 후기·추천 프로그램·태그
@@ -16,6 +16,7 @@ const ALL_CLOSED = Object.values(CAMPS).every((c) => c.closed);
 //   첫 화면 꼬리표는 '추가 모집', 캠프 칸·국가 가이드·RSS 는 EXTRA_LINES 로 남은 자리와 마감 뒤 추가 신청(lateAsk)을 적는다. 자리가 차서 closed 가 되면 ALL_CLOSED 로 넘어간다.
 const SEATS_ONLY = !ALL_CLOSED && Object.values(CAMPS).every((c) => c.closed || c.seats);
 const eunNeun = (w) => w + ((w.charCodeAt(w.length - 1) - 0xac00) % 28 ? "은" : "는");
+const eulReul = (w) => w + ((w.charCodeAt(w.length - 1) - 0xac00) % 28 ? "을" : "를");
 const EXTRA_LINES = [
   ...Object.values(CAMPS).filter((c) => !c.closed && c.seats).map((c) => `${eunNeun(c.name)} 남은 자리(${c.seats.short})를 추가로 받습니다.`),
   ...Object.values(CAMPS).filter((c) => c.closed && c.lateAsk).map((c) => `${eunNeun(c.name)} 현지 학교에 자리가 있는지 확인한 뒤 상담으로 진행 여부를 정합니다.`),
@@ -94,6 +95,20 @@ function seedHash(s) {
   for (let i = 0; i < s.length; i++) h = ((h << 5) - h + s.charCodeAt(i)) | 0;
   return Math.abs(h);
 }
+// 고친 날 적는 칸 — 글의 뜻이 달라진 장만 고친 날(한국 시각)을 적는다(2026-12-22). 낱말 하나만 바뀐 장·숨은 표시만 바뀐 장은 적지 않는다.
+//   시드 날짜보다 늦을 때만 쓰인다(빌드는 지난 빌드 시각 FAKE_NOW 로 하므로 여기 적은 장만 날짜가 오른다). 같은 장이 두 번 나오면 늦은 날.
+//   ⚠ 배포가 다른 날이 되면 그날 묶음의 날짜(아래 EDIT_TODAY)만 고쳐 다시 빌드한다.
+const EDIT_TODAY = "2026-12-22";
+const EDITED = [
+  // 12-11 겨울캠프 마감·추가 모집 반영으로 글이 100자 넘게 바뀐 장
+  ["2026-12-11", ["index", "canada-3week", "newzealand", "calendar", "depart-jan-mid", "info-australia", "info-singapore", "info-uk", "info-usa", "info-philippines"]],
+  // 12-22 점검 수정 — 숙소 답(32)·정시 때(34)·갈 수 없는 학년(84)·캠프 먼저 문장(89)·비교표 제목(164)
+  [EDIT_TODAY, ["malaysia", "philippines", "elc-go3", "exchange-usa", "guide-study-when", "study-compare",
+    "grade-e4-japan", "grade-e5-japan", "grade-e6-japan", "grade-m1-japan",
+    "grade-m3-malaysia", "grade-h1-malaysia", "grade-h2-malaysia", "grade-m3-philippines", "grade-h1-philippines", "grade-h2-philippines",
+    "grade-e4-2week", "grade-e5-2week", "grade-e6-2week", "grade-m1-2week"]],
+];
+const editedOf = (file) => EDITED.filter(([, list]) => list.includes(String(file).replace(/\.html$/, ""))).map(([d]) => d).sort().pop() || "";
 function pageDates(seed) {
   const h = seedHash(String(seed));
   const h2 = seedHash("m:" + String(seed));
@@ -106,7 +121,7 @@ function pageDates(seed) {
   if (modified.getTime() > nowKst.getTime()) modified = new Date(Date.UTC(y, m - 1, 1 + dayOff));
   if (modified.getTime() < published.getTime()) modified = published;
   return {
-    dateModified: modified.toISOString().split("T")[0],
+    dateModified: [modified.toISOString().split("T")[0], editedOf(seed)].sort().pop(),
     datePublished: published.toISOString().split("T")[0],
   };
 }
@@ -687,7 +702,7 @@ function buildIndex() {
     <div class="hs-slide">
       <div class="wrap hero-inner">
         <p class="hero-kicker">중·고등 유학</p>
-        <h1>캠프를 거치지 않아도<br>바로 시작하는 유학</h1>
+        <p class="hs-title">캠프를 거치지 않아도<br>바로 시작하는 유학</p>
         <p class="hero-sub">뉴질랜드 공립학교와 캐나다 나이아가라 교육청.<br>10주 한 텀부터 졸업까지, 법적 가디언과 월간 리포트가 붙는 관리형 유학입니다.</p>
         <div class="hero-actions">
           <a class="btn btn-coral" href="study.html">유학 과정 보기</a>
@@ -698,7 +713,7 @@ function buildIndex() {
     <div class="hs-slide">
       <div class="wrap hero-inner">
         <p class="hero-kicker">세인트폴 대치 아카데미</p>
-        <h1>유학 없이 대치동에서<br>전 과목 영어 수업</h1>
+        <p class="hs-title">유학 없이 대치동에서<br>전 과목 영어 수업</p>
         <p class="hero-sub">미국 SPASS 글로벌 8개교의 서울 캠퍼스. 전교 95명 소수정예, AP 15과목 이상,<br>존스홉킨스·UC버클리 등 미국 명문대 진학 실적. 8월·1월 학기 모집.</p>
         <div class="hero-actions">
           <a class="btn btn-coral" href="stpaul.html">학교 안내 보기</a>
@@ -709,7 +724,7 @@ function buildIndex() {
     <div class="hs-slide">
       <div class="wrap hero-inner">
         <p class="hero-kicker">미국·캐나다 대학 토플면제교육원</p>
-        <h1>TOEFL·SAT·내신 없이,<br>미국·캐나다 대학으로</h1>
+        <p class="hs-title">TOEFL·SAT·내신 없이,<br>미국·캐나다 대학으로</p>
         <p class="hero-sub">국내 6개월 공인 ESL 과정을 마치면 텍사스주립대·뉴욕주립대·UC 편입 명문 컬리지까지.<br>고3 졸업생·재수생·검정고시생 대상, 2027 겨울학기 45명 선착순 모집.</p>
         <div class="hero-actions">
           <a class="btn btn-coral" href="elc.html">과정 안내 보기</a>
@@ -981,7 +996,14 @@ function scheduleSection(slug) {
 
 function campFaqSection(slug) {
   const own = CAMP_FAQ[slug] || [];
-  const list = own.concat(COMMON.faq.slice(0, 4));
+  const common = COMMON.faq.slice(0, 4);
+  // 홈스테이가 없는 캠프는 홈스테이가 나오는 공통 답을 그 캠프 숙소에 맞는 답으로 갈아 쓴다(data.js CAMP_FAQ_SWAP)
+  for (const [from, q, a] of CAMP_FAQ_SWAP[slug] || []) {
+    const i = common.findIndex((x) => x[0] === from);
+    if (i < 0) throw new Error(`CAMP_FAQ_SWAP ${slug}: 공통 질문에 '${from}' 이 없습니다`);
+    common[i] = [q, a];
+  }
+  const list = own.concat(common);
   return `
 <section class="section alt">
   <div class="wrap narrow">
@@ -1004,6 +1026,20 @@ function refundSection() {
   </div>
 </section>`;
 }
+
+// 검색 로봇용 과정 표시의 출발·귀국 날짜 — data.js 의 기간에서 읽는다. 기간이 여럿인 뉴질랜드는 period('3주 2027.1.9~1.30 / …')에서 하나씩.
+//   모집 중인지 적는 칸(offers.availability 등)은 넣지 않는다 — 마감·추가 신청 안내와 어긋날 수 있다(2026-12-22)
+function campRuns(c) {
+  const iso = (y, m, d) => `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+  const one = (y, m1, d1, m2, d2, name) => ({ "@type": "CourseInstance", ...(name ? { name: `${c.name} ${name}` } : {}), courseMode: "onsite", startDate: iso(y, m1, d1), endDate: iso(y, m2, d2), location: c.countryName });
+  const many = [...c.period.matchAll(/(\d+주) (\d{4})\.(\d+)\.(\d+)~(\d+)\.(\d+)/g)].map((m) => one(m[2], m[3], m[4], m[5], m[6], m[1]));
+  if (many.length) return many;
+  const m = c.periodShort.match(/^(\d{4})\.(\d+)\.(\d+) ~ (\d+)\.(\d+) /);
+  if (!m) throw new Error(`${c.name}: 출발·귀국 날짜를 읽지 못했습니다(${c.periodShort})`);
+  return one(m[1], m[2], m[3], m[4], m[5]);
+}
+// 나라 이름이 앞에 오는 짧은 설명문 — 말레이시아·필리핀은 기간·대상·참가비가 같아 긴 틀에서는 두 장이 글자까지 같아졌다(2026-12-22)
+const campDescShort = (c) => `${c.countryName} 겨울캠프, ${c.periodShort.replace(" ~ ", "~").replace(/ \((.+)\)$/, " $1")}, ${c.target.replace(/(초|중|고)등 (\d)학년/g, "$1$2").replace(" ~ ", "~")}, ${c.descStay}, ${/항공권 포함/.test(c.priceNote) ? "항공 포함 " : ""}${c.price}, ${deadlineLine(c)}`;
 
 function buildCamp(key) {
   const c = CAMPS[key];
@@ -1035,7 +1071,7 @@ function buildCamp(key) {
         : `<dd><strong>${c.price}</strong><br><span class="dim">${c.priceNote}</span></dd>`}</div>
       <div><dt>숙소</dt><dd>${c.stay}</dd></div>
       <div><dt>모집 마감</dt><dd>${c.closed ? `<strong>마감</strong> <span class="dim">(${SEASON_LABEL} 모집 종료)</span>` : c.untilFull || c.deadline}</dd></div>
-      <div><dt>문의·신청</dt><dd><a href="#consult">${c.closed ? (c.lateAsk ? "추가 신청 가능 여부를 상담으로 확인해 드립니다 →" : "다음 시즌 안내를 상담으로 남겨 주세요 →") : "하단 상담 신청 양식으로 문의해 주세요 →"}</a></dd></div>
+      <div><dt>문의·신청</dt><dd><a href="#consult">${c.closed ? (c.lateAsk ? "추가 신청 가능 여부를 상담으로 확인해 드립니다 →" : "다음 시즌 안내를 상담으로 남겨 주세요 →") : "상담 신청 남기기 →"}</a></dd></div>
     </dl>
   </div>
 </section>
@@ -1099,6 +1135,7 @@ ${consultSection({ camp: c.slug })}`;
     // 제목·설명문이 검색 결과에서 잘리지 않게 긴 것부터 시도해 길이 안에 드는 첫 후보를 쓴다 (2026-10-02)
     title: [`${c.name} | ${c.periodShort} · ${c.target} · ${c.price}`, `${c.name} | ${c.periodShort} · ${c.price}`, `${c.name} | ${c.periodShort}`, `${c.name} | 일정·대상·참가비`].find((t) => t.length <= 46) || c.name,
     desc: [
+      ...(c.descStay ? [campDescShort(c)] : []),
       `${c.periodShort}, ${c.target}, 참가비 ${c.price}. ${c.tag}. ${deadlineLine(c)}.`,
       `${c.periodShort}, ${c.target}, 참가비 ${c.price}. ${deadlineLine(c)}.`,
       `${c.name} ${c.periodShort}. 참가비 ${c.price}. ${deadlineLine(c)}.`,
@@ -1108,10 +1145,11 @@ ${consultSection({ camp: c.slug })}`;
     body,
     jsonld: {
       "@context": "https://schema.org",
-      "@type": "Event",
+      "@type": "Course",
       name: c.name,
       description: c.tag,
-      organizer: { "@type": "Organization", name: "러닝트래블" },
+      provider: { "@type": "Organization", name: "러닝트래블", url: BASE_URL },
+      hasCourseInstance: campRuns(c),
     },
   });
 }
@@ -1258,7 +1296,7 @@ function buildGradeDuration(g, d) {
   const hero = `<section class="hero hero-sm"><div class="wrap hero-inner">
     <p class="hero-kicker">${g.label} · ${d.label}</p>
     <h1>${g.label} ${d.label} 캠프</h1>
-    <p class="hero-sub">${SEASON_LABEL} 시즌, ${g.label} 학생이 갈 수 있는 ${d.label} 과정입니다.</p>
+    <p class="hero-sub">${camps.length ? `${SEASON_LABEL} 시즌, ${g.label} 학생이 갈 수 있는 ${d.label} 과정입니다.` : `${g.label}은 ${SEASON_LABEL} 시즌 ${d.label} 과정 대상이 아닙니다.`}</p>
   </div></section>`;
   const body = `
 <section class="section"><div class="wrap">
@@ -1545,7 +1583,7 @@ ${consultSection({ camp: ct.camps[0] })}`;
   return page({
     file: `country-${ct.slug}.html`,
     title: `${ct.name} 겨울캠프·스쿨링 캠프 안내 | ${SEASON_LABEL} ${camps.every((c) => c.closed) ? "일정·비용" : camps.every((c) => c.closed || c.seats) ? "추가 모집" : "모집"}`,
-    desc: `${ct.name} 해외 겨울캠프 총정리 — ${camps.map((c) => `${c.name}(${c.price})`).join(", ")}. 홈스테이·인솔자 동행·학부모 실시간 공유.`,
+    desc: ct.desc ? ct.desc.replace("{price}", camps[0].price) : `${ct.name} 해외 겨울캠프 총정리 — ${camps.map((c) => `${c.name}(${c.price})`).join(", ")}. 홈스테이·인솔자 동행·학부모 실시간 공유.`,
     hero, body,
   });
 }
@@ -1625,7 +1663,7 @@ function buildGradeCountry(g, ct) {
   const hero = `<section class="hero hero-sm"><div class="wrap hero-inner">
     <p class="hero-kicker">${g.label} · ${ct.name}</p>
     <h1>${g.label} ${ct.name} 캠프</h1>
-    <p class="hero-sub">${SEASON_LABEL} 시즌, ${g.label} 학생이 갈 수 있는 ${ct.name} 캠프를 정리했습니다.</p>
+    <p class="hero-sub">${camps.length ? `${SEASON_LABEL} 시즌, ${g.label} 학생이 갈 수 있는 ${ct.name} 캠프를 정리했습니다.` : `${g.label}은 ${SEASON_LABEL} 시즌 ${ct.name} 캠프 대상이 아닙니다.`}</p>
   </div></section>`;
   const body = `
 <section class="section"><div class="wrap">
@@ -1633,8 +1671,8 @@ function buildGradeCountry(g, ct) {
   <h2 class="sec-title">${g.label}이 참가 가능한 ${ct.name} 캠프 ${camps.length}종</h2>
   <div class="camp-grid">${camps.map(campCard).join("\n")}</div>` : `
   <h2 class="sec-title">${g.label} ${ct.name} 캠프 안내</h2>
-  <p class="lead" style="max-width:760px">${SEASON_LABEL} 시즌 ${ct.name} 캠프는 ${g.label} 학년이 참가 대상에 포함되지 않습니다.
-  같은 학년이 참가할 수 있는 다른 나라 캠프를 아래에서 확인하시거나, 상담을 남겨 주시면 다음 시즌 개설 소식과 함께 맞는 과정을 안내해 드립니다.</p>
+  <p class="lead" style="max-width:760px">${SEASON_LABEL} 시즌 ${ct.name} 캠프는 ${ct.camps.map((k) => CAMPS[k].target).join(", ")}이 대상이라 ${g.label} 학생은 참가할 수 없습니다.
+  ${otherCountries.length ? "같은 학년이 대상인 다른 나라 캠프는 아래에 있습니다. " : ""}상담을 남겨 주시면 다음 시즌 소식이 나오는 대로 알려 드립니다.</p>
   ${otherCountries.length ? `<h2 class="sec-title-sm" style="margin-top:30px">${g.label}이 갈 수 있는 다른 나라 캠프</h2>
   <div class="camp-grid">${otherCountries.flatMap((x) => x.camps).map(campCard).join("\n")}</div>` : ""}`}
 </div></section>
@@ -1771,7 +1809,7 @@ function buildInfoCountry(ic) {
   <h2 class="sec-title-sm" style="margin-top:26px">${ic.name}, 이것만은 알고 결정하세요</h2>
   <ul class="check-list">${ic.points.map((p) => `<li>${p}</li>`).join("")}</ul>
   <div class="guide-cta" style="margin-top:30px">
-    <span>${ic.name}을 포함해 아이에게 맞는 나라를 찾고 있다면</span>
+    <span>${eulReul(ic.name)} 포함해 아이에게 맞는 나라를 찾고 있다면</span>
     <a class="btn btn-navy" href="#consult">맞춤 상담 남기기 →</a>
   </div>
   <p class="sec-sub" style="margin-top:24px">${openCountries.length ? `현재 정규 모집 중인 캠프는 ${openCountries.map((ct) => `<a href="country-${ct.slug}.html">${ct.name}</a>`).join(" · ")}입니다.${EXTRA_LINES ? ` ${EXTRA_LINES}` : ""}` : EXTRA_LINES ? `${SEASON_LABEL} 정규 모집은 마감되었습니다. ${EXTRA_LINES}` : `${SEASON_LABEL} 정규 캠프는 모두 모집이 마감되었고, 다음 시즌 일정은 상담 때 안내합니다.`}
@@ -1937,7 +1975,7 @@ function buildStudy(key) {
     <div><dt>학사 일정</dt><dd>${s.terms}</dd></div>
     <div><dt>비용</dt><dd><strong>${s.price}</strong><br><span class="dim">${s.priceNote}</span></dd></div>
     <div><dt>비용에 포함</dt><dd>${s.includes}</dd></div>
-    <div><dt>문의·신청</dt><dd><a href="#consult">하단 상담 신청 양식으로 문의해 주세요 →</a></dd></div>
+    <div><dt>문의·신청</dt><dd><a href="#consult">상담 신청 남기기 →</a></dd></div>
   </dl>
 </div></section>
 <section class="section alt"><div class="wrap narrow">
@@ -2004,7 +2042,7 @@ function buildStPaul() {
     <div><dt>모집</dt><dd>${s.target}</dd></div>
     <div><dt>학기 시작</dt><dd>${s.intake}</dd></div>
     <div><dt>학비</dt><dd><strong>${s.price}</strong><br><span class="dim">${s.priceNote}</span></dd></div>
-    <div><dt>문의·신청</dt><dd><a href="#consult">하단 상담 신청 양식으로 문의해 주세요 →</a></dd></div>
+    <div><dt>문의·신청</dt><dd><a href="#consult">상담 신청 남기기 →</a></dd></div>
   </dl>
 </div></section>
 
@@ -2098,7 +2136,7 @@ function buildElc() {
     <div><dt>모집</dt><dd>2027학년도 신·편입생 수시모집(겨울학기) · 45명 선착순</dd></div>
     <div><dt>위치</dt><dd>${s.location}</dd></div>
     <div><dt>비용</dt><dd>${s.price} · 대학별 연간 유학 비용은 아래 표 참고</dd></div>
-    <div><dt>문의·신청</dt><dd><a href="#consult">하단 상담 신청 양식으로 문의해 주세요 →</a></dd></div>
+    <div><dt>문의·신청</dt><dd><a href="#consult">상담 신청 남기기 →</a></dd></div>
   </dl>
 </div></section>
 
@@ -2314,7 +2352,7 @@ function buildElcUniv(u) {
     <div><dt>연간 학비</dt><dd>${u.tuition}</dd></div>
     <div><dt>기숙사·식비</dt><dd>${u.room}</dd></div>
     <div><dt>연간 합계</dt><dd><strong>${u.total}</strong> <span class="dim">(생활비·보험·항공·비자 별도, 2026~2027학년도 기준)</span></dd></div>
-    <div><dt>문의·신청</dt><dd><a href="#consult">하단 상담 신청 양식으로 문의해 주세요 →</a></dd></div>
+    <div><dt>문의·신청</dt><dd><a href="#consult">상담 신청 남기기 →</a></dd></div>
   </dl>
 </div></section>
 
@@ -3193,11 +3231,11 @@ function buildStudyCompare() {
   return studyPage({
     file: "study-compare.html",
     kicker: "📋 비교",
-    h1: "뉴질랜드와 캐나다,<br>어디로 보낼까",
+    h1: "뉴질랜드·캐나다 유학 비교표",
     sub: "학제·시작 단위·졸업장·비용·환경을 같은 기준으로 놓고 비교합니다",
     body,
     title: "뉴질랜드 유학 vs 캐나다 유학 비교 | 비용·학제·졸업장 한눈에",
-    desc: "중·고등 조기유학 두 나라 비교 — 뉴질랜드 Waiuku College(연 3,200만원·10주 텀 시작·NCEA)와 캐나다 나이아가라 관리형(연 3,700만원·학기 시작·온타리오 졸업장).",
+    desc: "뉴질랜드 캐나다 유학 비교표, 비용·학제·졸업장·홈스테이",
   });
 }
 
@@ -3650,7 +3688,7 @@ a{color:inherit;text-decoration:none}
 .hero-inner{padding:88px 22px 84px;position:relative;z-index:1}
 .hero-sm .hero-inner{padding:64px 22px 58px}
 .hero-kicker{color:var(--sky-soft);font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:13px;margin-bottom:16px}
-.hero h1{font-size:clamp(30px,5vw,52px);line-height:1.22;font-weight:800;letter-spacing:-.02em}
+.hero h1,.hero .hs-title{font-size:clamp(30px,5vw,52px);line-height:1.22;font-weight:800;letter-spacing:-.02em}
 .hero-sub{margin-top:18px;font-size:clamp(15px,2vw,19px);color:#d9e5f2}
 .hero-actions{margin-top:32px;display:flex;gap:12px;flex-wrap:wrap}
 
